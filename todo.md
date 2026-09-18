@@ -1,69 +1,92 @@
-# atomic-hedgehog — porting plan
+# atomic-hedgehog — plan
 
-Public, fresh-history home for the generic pieces of a private evidence-supply pipeline.
-**Hard rule**: port CODE only — never client topics, questions, gold sets, feedback files,
-corpora, or their git history. Every ported file arrives by copy + strip + its mirrored test.
+Public home for the generic machinery of a private evidence pipeline, positioned as a
+**scientific-rigor artifact**: byte-verifiable citations over scientific literature,
+deterministic numeric grounding, and a hypothesis ledger that includes negative results.
+It must raise research interest and be useless as a business-intelligence kit.
 
-## What this repo demonstrates (the architecture patterns)
+**Hard rules**
+- Code only — never client topics, questions, gold sets, corpora, or their git history.
+- Nothing market-shaped, even as demo: no price/revenue/market-size classes or question
+  structures. Public fact classes are scientific-claim shapes only.
+- Workflow (locked): Investigate → Reason → Propose & discuss → **approval of the exact
+  diff** → only then commit. Planning is top-down: system plan → phase plan → block plan →
+  diff, discussed at every level before descending.
 
-1. **Hexagonal (ports & adapters)** — `core/ports.py` protocols; third-party imports allowed
-   ONLY inside `adapters/`, grouped by tech; the domain never sees a vendor name.
+## What this repo demonstrates
+
+1. **Hexagonal (ports & adapters)** — protocols in core; third-party imports only inside
+   `adapters/`, grouped by tech; the domain never sees a vendor name.
 2. **Composition root** — one module knows every adapter; config → factory closures;
-   lazy loading lives there and nowhere else (no in-function imports).
+   lazy loading lives there and nowhere else.
 3. **Pipes-and-filters with durable seams** — stage boundary = persistence boundary;
-   every stage reads the prior stage's artifacts; checkpointed batches + sentinel
-   soft-stop + resume.
-4. **Rebuildable projection** — append-only JSONL run artifacts are the source of truth;
-   the DuckDB store is a fold-produced projection, deletable and rebuildable at will.
-5. **Content-addressed provenance** — sha-addressed originals; every fact carries
-   verbatim quote + char offsets + doc/chunk lineage; citations are byte-checkable.
+   checkpointed batches, sentinel soft-stop, resume.
+4. **Rebuildable projection** — append-only JSONL run artifacts are the truth; the DuckDB
+   store is a fold-produced projection, deletable and rebuildable.
+5. **Content-addressed provenance** — sha-addressed originals; every fact carries a
+   verbatim quote + offsets + lineage; citations are byte-checkable.
 6. **Deterministic verification gates as pure functions** — digit-run grounding,
-   quote-in-source checks, citation-completeness; model opinions never override
+   quote-in-source checks, citation completeness; model opinions never override
    arithmetic-checkable truth.
-7. **Loud failure** — no silent fallbacks; filtered/failed items become typed gap
-   records; empty decode is an accounted event, not an absence.
-8. **Typed contracts** — frozen pydantic configs mapping 1:1 to YAML blocks; closed
-   unions and StrEnums; a malformed artifact halts on read.
-9. **Registry-pinned models** — every model = (hf id, revision, placement); refuse to
-   load unpinned weights.
-10. **Test doubles at composition seams** — fakes + golden configs; tests mirror the
-    source tree path-for-path.
+7. **Loud failure** — no silent fallbacks; filtered/failed items become typed gap records.
+8. **Typed contracts** — frozen configs 1:1 with YAML; closed unions; halt on malformed.
+9. **Registry-pinned models** — refuse to load unpinned weights.
+10. **Test doubles at composition seams** — fakes + golden configs; tests mirror paths.
 
-## Porting order
+## Port gate — evidence per piece
 
-### P0 — skeleton
-- [ ] pyproject (uv), ruff + mypy + pytest gates, MIT license, CI (lint+test)
-- [ ] `core/` layout: ports, entities, values, report contract — empty-of-domain names
-- [ ] README: what the repo is, the ten patterns above, honest lineage note
+Only pieces whose hypothesis-ledger verdict in the source project is SUPPORTED are
+eligible; each arrives by copy + strip + mirrored test, one block at a time through the
+workflow above.
 
-### P1 — the crown jewels (generic, tested, port first)
-- [ ] `core/values` — digit runs, whole-run grounding, magnitude parsing (+ tests)
-- [ ] `core/report` — typed blocks/cells/citations/gaps contract (+ tests)
-- [ ] content-addressed local store + atomic writes (+ tests)
-- [ ] DuckDB projection store + read cache + read-only open (+ tests)
-- [ ] run recorder: run dirs, checkpoints, sentinel soft-stop, resume (+ tests)
-- [ ] provenance recorder: environment fingerprint, model fingerprints, config snapshots
+| Eligible piece | Verdict |
+|---|---|
+| digit/quote grounding (`core/values`) | SUPPORTED — the factuality workhorse; caught real falsehoods |
+| typed report contract (`core/report`) | SUPPORTED — gap-explicit answer shape the gates emit into |
+| content-addressed store + atomic writes | SUPPORTED — citations byte-verified against stored bytes |
+| DuckDB projection + read cache | SUPPORTED — read model behind the supported SQL-lookup lane |
+| run recorder / checkpoint / resume | SUPPORTED — runs survived kills and resumed |
+| provenance snapshots | SUPPORTED — a run's stack + weights identity recoverable from the run alone |
+| pure algorithms (BM25 · RRF · guarded cosine) | implementations verified correct; the dense LANE built on them was disproved — kept as standalone algorithms with that note |
+
+Explicitly never ported (disproving verdict in the source ledger): the dense
+retrieval/rerank lane · the relations/graph step · NLI-on-quantities policy · the
+local-7B synthesis lane. Unbuilt areas carry `GROWTH.md` notes: what belongs there,
+the verdict that guides it, the disproved path not to rebuild.
+
+## State
+
+- A P0+P1 **spike exists on branch `spike/p0-p1`** (built ahead of the locked workflow;
+  152 tests green, neutralization-grep clean). It is raw material, not adopted code:
+  every piece re-enters main only through block-plan + exact-diff approval. Its demo
+  vocabulary is market-flavored and will NOT be adopted — replaced by the scientific
+  classes below.
+- `main` holds the plan.
+
+## Phases (each phase gets its own discussed plan before any block is built)
+
+### P1 — adopt the crown jewels from the spike, block by block
+values → report contract → algorithms → local store → duckdb store → recorder →
+provenance; per block: block plan (design, alternatives, contras) → exact diff → commit.
+Demo fact classes for tests/fixtures: **scientific-claim shapes only** —
+`benchmark_result · theoretical_guarantee · method_comparison · dataset_property ·
+distillation_result` (value shapes pluggable per topic; never one hardcoded union).
 
 ### P2 — ingest, generic only
-- [ ] http fetch adapter + normalize (html/jats/pdf → anchored markdown) + chunking
-- [ ] NEW: arXiv discover adapter (id-stable, public)
-- [ ] fold (JSONL → projection), incremental skip
-- [ ] extraction step scaffold (proposition-first) — prompts arrive with the topics, not here
+http fetch · normalize (html/xml/pdf → anchored markdown) · chunking · fold ·
+checkpointed-batch runner + sentinel/resume · NEW arXiv discover adapter (id-stable).
 
 ### P3 — answering + rendering
-- [ ] ask-lane (H12 design from the private repo, once proven): SQL/FTS query tools +
-      code-side gates → report contract
-- [ ] render (html/pdf/docx) with references bundling (loud when skipped)
+Retrieval starts life as SQL/FTS typed lookup (the supported lane); embeddings only as
+one optional index. Code-side gates → report contract → render with loud reference
+bundling. Design imported only after it is proven in the source project.
 
 ### P4 — public topics
-- [ ] `ml_lit`: arXiv corpus (TSF · stochastic prediction · RL · CV · 3DGS · non-convex
-      optimization & guarantees · distillation · LLM leading works · NN math transforms);
-      questions self-authored; output = living cited SOTA dossier
-- [ ] `hsr_builds`: patch-versioned stat facts; deterministic damage-calc module
-      (unit-tested formulas over cited inputs — the LLM never does arithmetic);
-      team recommendations with full provenance
-
-### Left behind, deliberately
-- local-7B synthesis lane (frozen in the source repo at `qwen-pipeline-frozen-2026-09-14`)
-- biomedical encoder/NLI registries, biotech fact vocabulary, relations step (measured
-  dead), client topics and everything derived from them
+- `ml_lit`: arXiv corpus (TSF · stochastic prediction · RL · CV · 3DGS · non-convex
+  optimization & guarantees · distillation · LLM leading works · NN math transforms);
+  self-authored questions; output = living cited SOTA dossier. **The geometry/ledger
+  measurements are re-run on THIS corpus for any public writeup** — private numbers
+  stay private.
+- `hsr_builds` (non-business, playful second value-shape): patch-versioned stat facts +
+  a deterministic damage-calc module — unit-tested formulas over cited inputs; the LLM
+  never does arithmetic.
