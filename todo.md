@@ -29,30 +29,63 @@ corpora, or their git history. Every ported file arrives by copy + strip + its m
 10. **Test doubles at composition seams** — fakes + golden configs; tests mirror the
     source tree path-for-path.
 
+## Port gate — evidence per piece
+
+Only pieces whose hypothesis-ledger verdict is SUPPORTED get ported.
+
+| P1 piece | Verdict |
+|---|---|
+| digit/quote gates (`core/values`) | SUPPORTED — caught real falsehoods; the factuality workhorse across silver + v2 |
+| report contract (`core/report`) | SUPPORTED — the typed, gap-explicit answer shape the gates emit into |
+| content-addressed provenance + atomic writes (local-disk store) | SUPPORTED — 437 citations byte-verified against stored bytes |
+| DuckDB projection + read cache | SUPPORTED — rebuildable read model behind the supported SQL-lookup lane (H10) |
+| recorder/checkpoint/resume (runtime) | SUPPORTED — runs survived kills and resumed from checkpoints |
+| provenance snapshots (runtime) | SUPPORTED — every run's stack + weights identity recoverable from the run alone |
+| pure algorithms (BM25 · RRF · guarded cosine) | implementations verified correct; the single-vector dense LANE built on them was DISPROVED — see `query/GROWTH.md` |
+
+Explicitly NOT ported (disproving verdict):
+
+- dense retrieval/rerank lane — **H3**: relevant facts scored below background p99
+  (one question below background mean); whitening rejected.
+- relations/graph step — **H8**: 0/5,013 same-question pairs connected; 51/437
+  cited facts in the graph.
+- NLI-on-quantities policy — **H6**: false-dropped TRUE numeric cells; digit
+  grounding decides numeric, NLI prose only.
+- local-7B synthesis lane — frozen in the source repo at
+  `qwen-pipeline-frozen-2026-09-14` (H5 v1 disproved).
+
+Unbuilt areas carry `GROWTH.md` notes: what belongs there, the ledger verdict that
+guides it, and the disproved path not to rebuild.
+
 ## Porting order
 
-### P0 — skeleton
-- [ ] pyproject (uv), ruff + mypy + pytest gates, MIT license, CI (lint+test)
-- [ ] `core/` layout: ports, entities, values, report contract — empty-of-domain names
-- [ ] README: what the repo is, the ten patterns above, honest lineage note
+### P0 — skeleton  ✅
+- [x] pyproject (uv), ruff + mypy + pytest gates, MIT license, CI (lint+test)
+- [x] `core/` layout: ports, entities, values, report contract — empty-of-domain names
+- [x] README: what the repo is, the ten patterns above, honest lineage note
 
-### P1 — the crown jewels (generic, tested, port first)
-- [ ] `core/values` — digit runs, whole-run grounding, magnitude parsing (+ tests)
-- [ ] `core/report` — typed blocks/cells/citations/gaps contract (+ tests)
-- [ ] content-addressed local store + atomic writes (+ tests)
-- [ ] DuckDB projection store + read cache + read-only open (+ tests)
-- [ ] run recorder: run dirs, checkpoints, sentinel soft-stop, resume (+ tests)
-- [ ] provenance recorder: environment fingerprint, model fingerprints, config snapshots
+### P1 — the crown jewels (generic, tested, port first)  ✅
+- [x] `core/values` — digit runs, whole-run grounding, magnitude parsing (+ tests)
+- [x] `core/report` — typed blocks/cells/citations/gaps contract (+ tests)
+- [x] `core/algorithms` — BM25 · RRF · guarded cosine, lane-decoupled (+ tests)
+- [x] content-addressed local store + atomic writes (+ tests)
+- [x] DuckDB projection store + read cache + version-gated open (+ tests)
+- [x] run recorder: run dirs, RunSource fallthrough, reuse audit (+ tests) —
+      checkpoint/sentinel helpers were NOT separable from the LLM steps in the
+      source distill flow; they arrive in P2 with the ingest flows
+- [x] provenance recorder: environment fingerprint, model fingerprints, config snapshots
 
-### P2 — ingest, generic only
-- [ ] http fetch adapter + normalize (html/jats/pdf → anchored markdown) + chunking
+### P2 — ingest, generic only (trimmed scope: no retrieve port at all)
+- [ ] http fetch adapter + normalize (html/xml/pdf → anchored markdown) + chunking
 - [ ] NEW: arXiv discover adapter (id-stable, public)
 - [ ] fold (JSONL → projection), incremental skip
+- [ ] checkpointed-batch runner + sentinel soft-stop + resume (ports with the flows)
 - [ ] extraction step scaffold (proposition-first) — prompts arrive with the topics, not here
 
 ### P3 — answering + rendering
-- [ ] ask-lane (H12 design from the private repo, once proven): SQL/FTS query tools +
-      code-side gates → report contract
+- [ ] ask-lane (H12 design, once proven in the source repo): retrieval starts life
+      as SQL/FTS typed lookup — no dense retrieve; embeddings only ever an extra
+      optional index; code-side gates → report contract
 - [ ] render (html/pdf/docx) with references bundling (loud when skipped)
 
 ### P4 — public topics
@@ -62,8 +95,11 @@ corpora, or their git history. Every ported file arrives by copy + strip + its m
 - [ ] `hsr_builds`: patch-versioned stat facts; deterministic damage-calc module
       (unit-tested formulas over cited inputs — the LLM never does arithmetic);
       team recommendations with full provenance
+- [ ] pluggable fact-VALUE shapes per topic (see `core/GROWTH.md`): benchmark tuples
+      for ml_lit, level-indexed curves for hsr_builds — closed unions, never one
+      hardcoded object shape
 
 ### Left behind, deliberately
 - local-7B synthesis lane (frozen in the source repo at `qwen-pipeline-frozen-2026-09-14`)
-- biomedical encoder/NLI registries, biotech fact vocabulary, relations step (measured
+- domain encoder/NLI registries, domain fact vocabulary, relations step (measured
   dead), client topics and everything derived from them
