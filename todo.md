@@ -11,7 +11,8 @@ It must raise research interest and be useless as a business-intelligence kit.
   structures. Public fact classes are scientific-claim shapes only.
 - Workflow (locked): Investigate → Reason → Propose & discuss → **approval of the exact
   diff** → only then commit. Planning is top-down: system plan → phase plan → block plan →
-  diff, discussed at every level before descending.
+  diff, discussed at every level before descending. Size gate: blocks under ~50 LOC may
+  bundle block plan + diff into one artifact, one approval.
 
 ## What this repo demonstrates
 
@@ -64,6 +65,11 @@ the verdict that guides it, the disproved path not to rebuild.
 - `main` holds the plan.
 
 ## Phases (each phase gets its own discussed plan before any block is built)
+
+### P0.5 — hypothesis ledger, day one
+`hypotheses.md` at repo root before any code lands: the ledger method (a claim is only
+DISPROVED by its own test; adjacent evidence = CHALLENGED; every verdict cites its
+measurement) and an empty table — every later block grows against it.
 
 ### P1 — adopt the crown jewels from the spike, block by block
 values → report contract → algorithms → local store → duckdb store → recorder →
