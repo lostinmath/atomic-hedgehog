@@ -87,12 +87,24 @@ Retrieval starts life as SQL/FTS typed lookup (the supported lane); embeddings o
 one optional index. Code-side gates → report contract → render with loud reference
 bundling. Design imported only after it is proven in the source project.
 
-### P4 — public topics
-- `ml_lit`: arXiv corpus (TSF · stochastic prediction · RL · CV · 3DGS · non-convex
-  optimization & guarantees · distillation · LLM leading works · NN math transforms);
-  self-authored questions; output = living cited SOTA dossier. **The geometry/ledger
-  measurements are re-run on THIS corpus for any public writeup** — private numbers
-  stay private.
-- `hsr_builds` (non-business, playful second value-shape): patch-versioned stat facts +
-  a deterministic damage-calc module — unit-tested formulas over cited inputs; the LLM
-  never does arithmetic.
+### P3.5 — embedding geometry study **(HIGH PRIORITY — the scientific centerpiece)**
+The source project measured a real retrieval pathology: fact embeddings collapse into
+a narrow cone, typed re-encoding made the cone *tighter*, query→relevant margins sit
+below the background similarity distribution, and whitening flattened the cone without
+recovering the margin. Open question (source ledger H11a/b): embedder-general or
+model-specific? Study = port the geometry harness (pairwise-cos cone stat ·
+query→relevant margin vs background percentiles · per-label separability) and ablate
+encoder families: instruction-tuned dense · asymmetric query/doc prefixes ·
+learned-sparse · late-interaction · unsupervised domain adaptation. Baselines: BM25 and
+the incumbent vanilla dense bi-encoder, under BEIR-style protocol. Every verdict lands
+in `hypotheses.md`; **all published numbers come from the public corpus**. Study design
+= its own discussed plan before any block.
+
+### P4 — public topic
+- `ml_lit` first: arXiv corpus (TSF · stochastic prediction · RL · CV · 3DGS ·
+  non-convex optimization & guarantees · distillation · LLM leading works · NN math
+  transforms); self-authored questions; output = living cited SOTA dossier. **The
+  geometry/ledger measurements are re-run on THIS corpus for any public writeup** —
+  private numbers stay private.
+- Candidate later topics (user domains, all competitor-safe): mathematics literature ·
+  linguistics/languages · botany. Gaming topic dropped 2026-09-28.
