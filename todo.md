@@ -108,3 +108,8 @@ in `hypotheses.md`; **all published numbers come from the public corpus**. Study
   private numbers stay private.
 - Candidate later topics (user domains, all competitor-safe): mathematics literature ·
   linguistics/languages · botany. Gaming topic dropped 2026-09-28.
+- **Eval & baselines (system level):** compare against runnable open SOTA, not vanilla
+  RAG — OpenScholar (Nature 2026) and PaperQA2 on the AstaBench (ICLR 2026) literature
+  splits: LitQA2-FullText (factoid; PaperQA2 = 85.2% precision / 66.0% accuracy) and
+  ScholarQABench long-form (Cite-F1; hosted leaders ≈85% on ScholarQA-CS2). Our added
+  metric: byte-level citation verification, which those systems do not enforce.
