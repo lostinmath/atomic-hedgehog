@@ -1,11 +1,9 @@
 """Pure ranking algorithms — lexical scoring, rank fusion, guarded cosine.
 
 Standalone functions over plain keys and vectors, free of any pipeline types,
-so they can back any retrieval lane without dragging one in. Implementations
-verified correct under their own tests; the single-vector dense retrieval LANE
-originally built on them was disproved in the source project — see the growth
-note in `query/GROWTH.md`. They stay available as building blocks, not as an
-endorsement of that architecture.
+so they can back any retrieval lane without dragging one in. They remain building
+blocks, not evidence for a particular retrieval architecture. Experimental choices
+and limitations of inherited evidence are recorded in `docs/research/protocol.md`.
 
 Rank fusion uses the damping constant k0=60 from the method's original
 evaluation (Cormack, Clarke & Buettcher, "Reciprocal Rank Fusion outperforms
@@ -78,40 +76,90 @@ def rrf_fuse[K: Sortable](
     1-based rank in that list, so a key topping any single list rises even when
     the others miss it. The input scores carry no further; the fused score
     replaces them. Ties break on the key for a stable, reproducible order.
+
+    Keys must be hashable, mutually orderable, and unique within each ranking;
+    recurrence across rankings is valid. Damping must be a non-boolean Python int
+    >= 0, with every denominator representable as a finite float. Wrong damping
+    types raise TypeError; invalid ranges or duplicate keys raise ValueError.
+    Damping is validated even for empty rankings.
     """
+    if isinstance(k0, bool) or not isinstance(k0, int):
+        raise TypeError("k0 must be a non-boolean Python integer")
+    if k0 < 0:
+        raise ValueError("k0 must be nonnegative")
+    max_rank = max((len(ranked) for ranked in rankings), default=0)
+    try:
+        largest_denominator = float(k0 + max_rank)
+    except OverflowError as exc:
+        raise ValueError("RRF denominators must be representable as finite floats") from exc
+    if not math.isfinite(largest_denominator):
+        raise ValueError("RRF denominators must be representable as finite floats")
     fused: dict[K, float] = {}
     for ranked in rankings:
+        seen: set[K] = set()
         for rank, (key, _score) in enumerate(ranked, start=1):
+            if key in seen:
+                raise ValueError("keys must be unique within each ranking")
+            seen.add(key)
             fused[key] = fused.get(key, 0.0) + 1.0 / (k0 + rank)
     order = sorted(fused, key=lambda key: (-fused[key], key))
     return [(key, fused[key]) for key in order]
 
 
-def cosine_scores(matrix: np.ndarray, query: np.ndarray) -> np.ndarray:
-    """Cosine similarity of each matrix row to the query, guarding zero-norm rows.
+def _real_vectors(values: Any) -> np.ndarray:
+    """Convert real numeric inputs to finite float64 without silently erasing values."""
+    raw = np.asarray(values)
+    if raw.dtype.kind not in "iuf":
+        raise ValueError("vectors must contain real numbers")
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        converted = raw.astype(np.float64)
+    if not np.isfinite(converted).all() or np.any((raw != 0) & (converted == 0)):
+        raise ValueError("vectors must contain finite values representable in float64")
+    return converted
 
-    A zero-norm row (or query) scores 0 instead of dividing by zero, so an
-    all-zero vector can never rank — nor crash the ranking.
+
+def _unit_vectors(vectors: np.ndarray) -> np.ndarray:
+    """Normalize along the last axis, scaling before squaring; leave zeros unchanged."""
+    scale = np.max(np.abs(vectors), axis=-1, keepdims=True)
+    with np.errstate(under="ignore"):
+        scaled = vectors / np.where(scale == 0.0, 1.0, scale)
+        norms = np.linalg.norm(scaled, axis=-1, keepdims=True)
+        return scaled / np.where(norms == 0.0, 1.0, norms)
+
+
+def cosine_scores(matrix: np.ndarray, query: np.ndarray) -> np.ndarray:
+    """Score finite real rows against a query using stable float64 normalization.
+
+    Require an (n, d) matrix and (d,) query with d > 0; invalid inputs raise
+    ValueError. Zero rows or a zero query score zero. Empty matrices are valid.
+    Scores are clipped to [-1, 1] to bound floating-point roundoff.
     """
-    row_norms = np.linalg.norm(matrix, axis=1)
-    query_norm = np.linalg.norm(query)
-    denom = row_norms * query_norm
-    safe = np.where(denom == 0.0, 1.0, denom)
-    return (matrix @ query) / safe
+    matrix = _real_vectors(matrix)
+    query = _real_vectors(query)
+    if matrix.ndim != 2 or query.ndim != 1 or query.size == 0:
+        raise ValueError("expected a matrix and a nonempty one-dimensional query")
+    if matrix.shape[1] != query.size:
+        raise ValueError("matrix and query dimensions must match")
+    with np.errstate(under="ignore"):
+        scores = _unit_vectors(matrix) @ _unit_vectors(query)
+    return np.clip(scores, -1.0, 1.0)
 
 
 def rank_by_cosine[K: Sortable](
     query_vector: list[float], rows: list[tuple[K, tuple[float, ...]]]
 ) -> list[tuple[K, float]]:
-    """Every row scored by cosine to the query, highest first; the key breaks ties.
+    """Rank finite real vectors by descending cosine score, then key for exact ties.
 
-    The tie-break makes the order deterministic across runs and platforms, so a
-    ranking is reproducible evidence rather than an accident of sort stability.
+    Zero-score rows remain eligible and precede negative scores. Invalid vectors
+    raise ValueError, including invalid queries with no candidates. Key tie-breaking
+    does not guarantee identical floating-point scores across platforms.
     """
-    if not rows:
-        return []
-    matrix = np.array([vector for _key, vector in rows], dtype=np.float32)
-    query = np.array(query_vector, dtype=np.float32)
+    query = _real_vectors(query_vector)
+    matrix = (
+        np.asarray([vector for _key, vector in rows])
+        if rows
+        else np.empty((0, query.size), dtype=np.float64)
+    )
     scores = cosine_scores(matrix, query)
     order = sorted(range(len(rows)), key=lambda i: (-float(scores[i]), rows[i][0]))
     return [(rows[index][0], float(scores[index])) for index in order]
