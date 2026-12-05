@@ -58,31 +58,36 @@ mark support against the cited passages, flag lost qualifiers, and record comple
 Keep `audit.json` for unblinding and protocol-adherence checks. Missing or inaccurate
 citations remain visible. Malformed model responses fail the run.
 
-## P.2 Experimental choices — unapproved
+## P.2 Experimental design — thresholds pending
 
 ### P.2.1 Task and conditions
 
-- **Dataset:** QASPER offers scientific-paper QA with evidence and unanswerable cases;
-  retrieval is within the specified paper. Figure/table exclusions change the benchmark.
-- **Alternatives:** SciFact tests claim verification (official test labels hidden);
-  PubMedQA supplies context, so added retrieval changes its task. See [sources](../references/README.md).
-- **Comparison:** ordinary cited generation versus evidence-first generation;
-  extractive quotations and a separate verification/rejection condition remain candidates.
-- **Controls:** hold generator, quantization, retrieved evidence, prompt rules where
-  applicable, and token budget fixed; record necessary prompt differences and added cost.
-- **Earlier rejection proposal:** BM25 and compact dense baselines; choose the primary
-  on development data using a predefined criterion. Compare rejection against confidence-only
-  rejection at matched coverage. Question-only and gold-evidence arms are diagnostics.
+Use QASPER within-paper QA. Develop on the training and development splits;
+reserve the official test split for the frozen protocol. Preserve all references per
+question, including disagreements about answerability. Keep table/figure-dependent
+cases identifiable and report exclusions and reasons for the text-only evaluation.
+Use one BM25 paragraph ranking per question, shared verbatim across both arms.
+Choose retrieval depth and context limit on development data; freeze before testing.
+The model sees the question and ordered paragraphs only. Reference answers and
+annotated evidence are for evaluation. An oracle-evidence replay is diagnostic.
 
 ### P.2.2 Evaluation
 
-- Preserve official splits, paper grouping, answer types, and evidence annotations;
-  freeze subsets, exclusions, thresholds, and failure handling before testing.
-- Separate answer correctness, support, and coverage; lexical overlap is not factuality.
-- Use blinded human review and a fixed rubric; the intervention's verifier cannot be
-  the sole evaluator. Record disagreements and grading limitations.
-- Justify sample size using desired precision/effect and development-only estimates;
-  report paired, paper-clustered uncertainty and repeated-run variation where relevant.
+- Blind reviewers to condition. Split responses into independently checkable claims.
+  Label each supported, contradicted, or insufficiently supported by its cited text.
+  Missing citations count as insufficient support. Record omitted qualifiers and
+  incorrect generalizations separately; omissions can lower completeness even when
+  every stated claim is supported.
+- Primary error rate: total contradicted plus insufficient claims divided by total
+  factual claims. Report denominators; zero claims yield an undefined rate.
+  Report answer correctness and completeness against all available reference answers.
+- Report answered questions divided by all assigned questions per arm, plus separate
+  counts for abstentions and execution failures. Never drop failed pairs silently.
+  Show joint-answer results as a sensitivity analysis; they describe a selected subset.
+- Compute paired uncertainty by resampling whole papers. Freeze the coverage
+  tolerance, meaningful effect, sample size and handling of ambiguous references
+  under §2.3 using development data. If coverage equivalence cannot be established,
+  report results descriptively without declaring H1 supported.
 
 ## P.3 Scientific reproducibility — agreed requirement
 
