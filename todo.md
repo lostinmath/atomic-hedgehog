@@ -27,11 +27,11 @@ as a rigorous portfolio project. This is the only task-ID register.
 ## 1 Choose the scientific question
 
 Reason: establish what the experiment must demonstrate.
-Stage: R/P. Status: candidate questions recorded; primary question approved; optional scope pending.
+Stage: R/P. Status: candidate questions recorded; primary question and first-study scope recorded.
 
 - **1.1** — Approved (H1 v1). Agree on the primary attribution question and definitions — prevent
   exact quotation from being mistaken for semantic support or source truth.
-- **1.2** — Bound optional graph and local-inference questions — keep one primary study.
+- **1.2** — Complete. Bound optional graph and local-inference questions — keep one primary study.
 
 ## 2 Design the experiment
 
@@ -260,7 +260,7 @@ Stage: not started. Status: depends on implementation and frozen evaluation rule
 
 ## Current position
 
-Scientific scope next: **1.2**. The approved §1.1 paired-run slice is implemented; held-out evaluation is pending. Next defect proposal: **3.5.6** and the BM25 part of **3.5.9**.
+Experimental design next: **2.1**. The approved §1.1 paired-run slice is implemented; held-out evaluation is pending. Next defect proposal: **3.5.6** and the BM25 part of **3.5.9**.
 Documentation consolidation is complete. Code removals under **3.3** are approved;
 replacement contracts and experimental implementation remain unapproved.
 

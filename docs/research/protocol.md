@@ -36,6 +36,18 @@ support-quality target within 8 GB VRAM?
 - Measure support errors, coverage, latency, and peak memory.
 - Include embeddings, verification, logging, and external requests in the privacy boundary.
 
+### First-study scope (§1.2)
+
+Both H1 arms receive identical ordered paragraphs. Semantic graph retrieval is a
+follow-up triggered by a pattern of missing multi-passage evidence in the error
+analysis. Preserve paragraph and paper identifiers for inspecting such cases.
+Independent model verification and timed reviewer studies are separate follow-ups.
+Blind human support judgments remain part of H1 evaluation.
+
+Run both arms with the same local model and quantization. Record runtime and memory
+where measurable. An 8 GiB GPU is the deployment target; comparing hardware or
+model sizes would answer a different question.
+
 ### Running one pair
 
 With Ollama running locally and a model already installed, prepare a JSON case such as
