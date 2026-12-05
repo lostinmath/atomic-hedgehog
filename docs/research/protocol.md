@@ -1,12 +1,12 @@
 # Experimental Protocol
 
 Aim: source-supported answers with exact quotes, paragraph context, and identifiable
-articles. Status: candidate design; scientific and technical approval pending.
+articles. Status: H1 and the paired-run slice approved; full evaluation design pending.
 Tasks live only in [todo.md](../../todo.md); labels here identify research content.
 
 ## P.1 Scientific questions
 
-### RQ1 — Source-supported answers (primary candidate)
+### RQ1 — Source-supported answers (approved H1)
 
 Does selecting exact evidence spans before generation reduce unsupported claims
 compared with generating answers and citations together?
@@ -35,6 +35,16 @@ support-quality target within 8 GB VRAM?
 
 - Measure support errors, coverage, latency, and peak memory.
 - Include embeddings, verification, logging, and external requests in the privacy boundary.
+
+### Running one pair
+
+With Ollama running locally and a model already installed, prepare a JSON case such as
+`{"question":"Where did A win?","paragraphs":{"p1":"A beat B on X."}}`.
+Run `uv run python -m atomic_hedgehog.paired case.json MODEL pair.zip` using the local
+model name. Give reviewers only `review.json`. Split each answer into factual claims,
+mark support against the cited passages, flag lost qualifiers, and record completeness.
+Keep `audit.json` for unblinding and protocol-adherence checks. Missing or inaccurate
+citations remain visible. Malformed model responses fail the run.
 
 ## P.2 Experimental choices — unapproved
 
@@ -83,9 +93,8 @@ support-quality target within 8 GB VRAM?
 
 ## P.4 Architecture and inherited evidence — provisional
 
-- Current code contains ranking utilities only. Unsafe numeric grounding and report
-  contracts were removed under approved cleanup; source-span verification and answer
-  contracts are not implemented. Unsupported capabilities must fail explicitly.
+- Current code includes ranking utilities and the H1 paired runner. Unsafe numeric grounding and report
+  contracts were removed under approved cleanup; the runner checks literal quote offsets and records model answers. Unsupported capabilities must fail explicitly.
 - Candidate: a small modular application, pure core, and selective ports/adapters;
   final boundaries follow the approved experiment. No code port is approved here.
 - The removed growth note prescribed strong-model SQL/FTS over typed entity/period

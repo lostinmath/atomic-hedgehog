@@ -2,7 +2,14 @@
 
 Research record for the [experimental protocol](protocol.md). Agreed task instructions
 belong in [todo.md](../../todo.md); hypotheses describe claims and their tests.
-No hypotheses are registered yet.
+### H1 — Evidence selection and claim support (v1)
+
+Approved at task 1.1. Given the same question, retrieved paragraphs, and local model,
+selecting exact spans before answering reduces the proportion of unsupported factual
+claims compared with generating answers and citations together at comparable answer
+coverage. Report completeness and coverage alongside support. Record lost qualifiers
+as a prespecified error category. Outcome pending. Sampling, thresholds and scoring
+rules remain to be frozen under 2.3 before evaluating held-out data.
 
 ## H.1 IRPC lifecycle
 

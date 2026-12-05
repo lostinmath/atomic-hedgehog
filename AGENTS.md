@@ -6,7 +6,7 @@ Python 3.13 research project for source-supported answers. Read [todo.md](todo.m
 first; it owns task IDs, status, and approvals. Design and hypotheses live under
 `docs/research/`; publications and reading notes under `docs/references/`.
 
-Only `src/atomic_hedgehog/core/algorithms.py` currently implements behavior.
+Ranking utilities live in `core/algorithms.py`; `paired.py` runs the H1 comparison.
 Numeric grounding and report modules were removed as unsafe. Ranking utilities
 remain provisional; known limitations are recorded under task 3.1.3.
 Actionable defects and completion criteria are tracked under task 3.5.
