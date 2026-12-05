@@ -99,6 +99,21 @@ annotated evidence are for evaluation. An oracle-evidence replay is diagnostic.
 - Candidate execution: one quantized 3–4B model, CPU retrieval, cached embeddings,
   bounded contexts, sequential GPU work; 7–8B feasibility requires measurement.
 
+#### First-study execution record (§2.2)
+
+Each evaluated run must identify the exact model digest and quantization, local
+runtime version, device and driver, code revision, dependency lock or environment
+snapshot, dataset archive hash, split and case IDs. Record the ordered paragraph
+IDs, prompts, decoding options, context limit and generated outputs. Preserve a
+manifest for failed attempts as well as successful pairs.
+
+Use the same model for all three calls in a pair. Report end-to-end wall time for
+each arm including evidence selection. Record cold-start versus warm execution;
+record device peak memory only when instrumentation is available, otherwise mark
+it unmeasured. Verify the 8 GiB target on the intended GPU before making feasibility
+claims. The current pair archive supplies prompts and outputs; full run provenance
+and failure accounting are implementation work for §4.
+
 ### P.3.2 Runs and results
 
 - Retain setup/run commands, code revision/local changes, configurations, prompts,
